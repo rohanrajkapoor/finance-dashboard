@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Finance Ledger</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    .category-list { display: flex; flex-direction: column; gap: 10px; }
+    .category-item { display: flex; align-items: center; gap: 10px; }
+    .cat-bar-wrap { flex: 1; background: var(--bg-elevated); border-radius: 20px; height: 6px; overflow: hidden; }
+    .cat-bar { height: 100%; border-radius: 20px; transition: width 1s var(--ease); }
+    .cat-bar.income  { background: var(--income); }
+    .cat-bar.expense { background: var(--expense); }
+    .cat-name  { font-size: 0.78rem; color: var(--text-secondary); width: 100px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-total { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-primary); width: 80px; text-align: right; flex-shrink: 0; }
+
+    .recent-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .recent-item:last-child { border-bottom: none; }
+    .recent-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+    .recent-icon.income  { background: var(--income-dim); }
+    .recent-icon.expense { background: var(--expense-dim); }
+    .recent-info { flex: 1; min-width: 0; }
+    .recent-category { font-size: 0.85rem; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .recent-date { font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
+    .recent-amount { font-family: var(--font-mono); font-size: 0.9rem; font-weight: 500; flex-shrink: 0; }
+    .recent-amount.income  { color: var(--income); }
+    .recent-amount.expense { color: var(--expense); }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">₹</div>
+      <div>
+        <div class="sidebar-logo-text">Ledger</div>
+        <div class="sidebar-logo-sub">Finance System</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+
+      <a class="nav-item active" href="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Overview
+      </a>
+
+      <a class="nav-item" href="records.html" data-role="analyst">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Records
+      </a>
+
+      <div class="nav-section-label" data-role="admin">Management</div>
+
+      <a class="nav-item" href="users.html" data-role="admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Users
+      </a>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Loading…</div>
+        <div class="user-role" id="userRole">—</div>
+      </div>
+      <button class="logout-btn" id="logoutBtn" title="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ── Main ── -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">
+          <span></span><span></span><span></span>
+        </button>
+        <h1>Overview</h1>
+        <p>Financial summary & analytics</p>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-clock" id="liveClock">—</div>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <!-- Stat Cards -->
+      <div class="grid-4 animate-in" id="statCards">
+        <div class="stat-card income">
+          <div class="stat-label"><span class="stat-label-dot"></span>Total Income</div>
+          <div class="stat-value"><span class="currency">₹</span><span id="totalIncome">0.00</span></div>
+        </div>
+        <div class="stat-card expense">
+          <div class="stat-label"><span class="stat-label-dot"></span>Total Expenses</div>
+          <div class="stat-value"><span class="currency">₹</span><span id="totalExpenses">0.00</span></div>
+        </div>
+        <div class="stat-card balance">
+          <div class="stat-label"><span class="stat-label-dot"></span>Net Balance</div>
+          <div class="stat-value"><span class="currency">₹</span><span id="netBalance">0.00</span></div>
+          <div id="balanceBadge" class="stat-badge" style="margin-top:8px"></div>
+        </div>
+        <div class="stat-card neutral">
+          <div class="stat-label"><span class="stat-label-dot"></span>Total Records</div>
+          <div class="stat-value"><span id="totalRecords">0</span></div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-2 mt-6 animate-in animate-in-delay-1">
+
+        <!-- Monthly Trends Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Monthly Trends</div>
+              <div class="card-subtitle">Income vs Expenses — last 6 months</div>
+            </div>
+            <select class="form-control" id="monthsSelect" style="width:auto;padding:6px 10px;font-size:0.78rem">
+              <option value="6">6 months</option>
+              <option value="12">12 months</option>
+              <option value="3">3 months</option>
+            </select>
+          </div>
+          <canvas id="monthlyChart" height="200"></canvas>
+        </div>
+
+        <!-- Category Breakdown Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Category Breakdown</div>
+              <div class="card-subtitle">Expense distribution</div>
+            </div>
+            <div class="flex gap-2">
+              <button class="btn btn-sm btn-ghost" id="catTypeIncome">Income</button>
+              <button class="btn btn-sm btn-secondary active" id="catTypeExpense">Expense</button>
+            </div>
+          </div>
+          <canvas id="categoryChart" height="180"></canvas>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="grid-2-1 mt-6 animate-in animate-in-delay-2">
+
+        <!-- Category Bar List -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Top Categories</div>
+              <div class="card-subtitle">By total amount</div>
+            </div>
+          </div>
+          <div class="category-list" id="categoryList">
+            <div class="loading-overlay"><div class="spinner"></div></div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Activity</div>
+            <a href="records.html" class="btn btn-sm btn-ghost">View all →</a>
+          </div>
+          <div id="recentList">
+            <div class="loading-overlay"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  initPage();
+
+  // Chart.js global theme
+  Chart.defaults.color = '#8B8F9A';
+  Chart.defaults.font.family = "'JetBrains Mono', monospace";
+  Chart.defaults.font.size   = 11;
+
+  let monthlyChartInst  = null;
+  let categoryChartInst = null;
+  let categoryData      = { income: [], expense: [] };
+  let activeCatType     = 'expense';
+
+  // ── Load everything ───────────────────────────────────────────────────────
+  async function loadDashboard() {
+    try {
+      const [overview, recordCount] = await Promise.all([
+        api.get('/dashboard/overview'),
+        api.get('/records?limit=1'),
+      ]);
+
+      const d = overview.data;
+
+      // ── Stat cards ──────────────────────────────────────────
+      animateNumber(document.getElementById('totalIncome'),   d.summary.total_income,   '', 2, 1200);
+      animateNumber(document.getElementById('totalExpenses'), d.summary.total_expenses, '', 2, 1200);
+      animateNumber(document.getElementById('netBalance'),    Math.abs(d.summary.net_balance), '', 2, 1200);
+      animateNumber(document.getElementById('totalRecords'),  recordCount.data.total,   '', 0, 1000);
+
+      const badge = document.getElementById('balanceBadge');
+      badge.textContent = d.summary.status.toUpperCase();
+      badge.className   = `stat-badge ${d.summary.status}`;
+
+      // ── Monthly chart ───────────────────────────────────────
+      renderMonthlyChart(d.monthly_trends);
+
+      // ── Category chart + list ───────────────────────────────
+      categoryData.income  = d.categories.income  || [];
+      categoryData.expense = d.categories.expense || [];
+      renderCategoryChart(activeCatType);
+      renderCategoryList(d.categories.expense);
+
+      // ── Recent activity ─────────────────────────────────────
+      renderRecent(d.recent_activity || []);
+
+    } catch (err) {
+      Toast.error('Failed to load dashboard data');
+      console.error(err);
+    }
+  }
+
+  // ── Monthly chart ──────────────────────────────────────────────────────────
+  function renderMonthlyChart(trends) {
+    if (monthlyChartInst) monthlyChartInst.destroy();
+
+    const labels   = trends.map(t => t.month);
+    const incomes  = trends.map(t => t.income);
+    const expenses = trends.map(t => t.expenses);
+
+    const ctx = document.getElementById('monthlyChart').getContext('2d');
+
+    monthlyChartInst = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Income',
+            data: incomes,
+            backgroundColor: 'rgba(74,222,128,0.35)',
+            borderColor: '#4ADE80',
+            borderWidth: 2,
+            borderRadius: 4,
+          },
+          {
+            label: 'Expenses',
+            data: expenses,
+            backgroundColor: 'rgba(248,113,113,0.3)',
+            borderColor: '#F87171',
+            borderWidth: 2,
+            borderRadius: 4,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: { position: 'top', labels: { usePointStyle: true, padding: 20 } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.dataset.label}: ₹${ctx.raw.toLocaleString('en-US', {minimumFractionDigits: 2})}`,
+            },
+          },
+        },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,0.04)' } },
+          y: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            ticks: {
+              callback: (v) => '₹' + (v >= 1000 ? (v/1000).toFixed(0)+'k' : v),
+            },
+          },
+        },
+      },
+    });
+  }
+
+  // ── Category doughnut chart ────────────────────────────────────────────────
+  function renderCategoryChart(type) {
+    if (categoryChartInst) categoryChartInst.destroy();
+
+    const data = categoryData[type] || [];
+    if (!data.length) {
+      document.getElementById('categoryChart').style.display = 'none';
+      return;
+    }
+    document.getElementById('categoryChart').style.display = '';
+
+    const COLORS = [
+      '#C8A96E','#4ADE80','#60A5FA','#F87171',
+      '#A78BFA','#34D399','#F59E0B','#38BDF8',
+      '#FB7185','#6EE7B7',
+    ];
+
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    categoryChartInst = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: data.map(c => c.category),
+        datasets: [{
+          data:            data.map(c => c.total),
+          backgroundColor: COLORS.slice(0, data.length).map(c => c + 'CC'),
+          borderColor:     COLORS.slice(0, data.length),
+          borderWidth: 2,
+          hoverOffset: 6,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '68%',
+        plugins: {
+          legend: { position: 'right', labels: { usePointStyle: true, padding: 14, boxWidth: 10 } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.label}: ₹${ctx.raw.toLocaleString('en-US', {minimumFractionDigits: 2})}`,
+            },
+          },
+        },
+      },
+    });
+  }
+
+  // ── Category bar list ──────────────────────────────────────────────────────
+  function renderCategoryList(cats) {
+    const el  = document.getElementById('categoryList');
+    const all = [...(categoryData.income || []), ...(categoryData.expense || [])];
+
+    if (!all.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-title">No category data yet</div></div>';
+      return;
+    }
+
+    const max = Math.max(...all.map(c => c.total));
+    el.innerHTML = all.slice(0, 8).map(c => {
+      const pct = ((c.total / max) * 100).toFixed(1);
+      return `
+        <div class="category-item">
+          <span class="cat-name">${c.category}</span>
+          <div class="cat-bar-wrap">
+            <div class="cat-bar ${c.type}" style="width:${pct}%"></div>
+          </div>
+          <span class="cat-total">₹${(c.total/1000 >= 1 ? (c.total/1000).toFixed(1)+'k' : c.total.toFixed(0))}</span>
+          <span class="badge badge-${c.type}" style="flex-shrink:0">${c.type}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ── Recent activity list ───────────────────────────────────────────────────
+  function renderRecent(records) {
+    const el = document.getElementById('recentList');
+    if (!records.length) {
+      el.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div class="empty-title">No records yet</div>
+          <div class="empty-desc">Add your first financial record to get started.</div>
+        </div>`;
+      return;
+    }
+
+    const icons = { income: '↑', expense: '↓' };
+    el.innerHTML = records.map(r => `
+      <div class="recent-item">
+        <div class="recent-icon ${r.type}">${icons[r.type]}</div>
+        <div class="recent-info">
+          <div class="recent-category">${r.category}</div>
+          <div class="recent-date">${formatDate(r.date)}</div>
+        </div>
+        <div class="recent-amount ${r.type}">
+          ${r.type === 'income' ? '+' : '−'}₹${r.amount.toLocaleString('en-US', {minimumFractionDigits: 2})}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── Month selector ─────────────────────────────────────────────────────────
+  document.getElementById('monthsSelect').addEventListener('change', async function() {
+    try {
+      const res = await api.get(`/dashboard/trends/monthly?months=${this.value}`);
+      renderMonthlyChart(res.data.trends);
+    } catch (err) { Toast.error('Failed to load trends'); }
+  });
+
+  // ── Category type toggle ───────────────────────────────────────────────────
+  document.getElementById('catTypeIncome').addEventListener('click', function() {
+    activeCatType = 'income';
+    this.className = 'btn btn-sm btn-secondary';
+    document.getElementById('catTypeExpense').className = 'btn btn-sm btn-ghost';
+    renderCategoryChart('income');
+  });
+  document.getElementById('catTypeExpense').addEventListener('click', function() {
+    activeCatType = 'expense';
+    this.className = 'btn btn-sm btn-secondary';
+    document.getElementById('catTypeIncome').className = 'btn btn-sm btn-ghost';
+    renderCategoryChart('expense');
+  });
+
+  loadDashboard();
+</script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Dashboard — Sign In</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Login-specific styles ── */
+    body { background: var(--bg-base); overflow: hidden; }
+
+    .auth-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── Left panel — branding ── */
+    .auth-brand {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative geometric background */
+    .auth-brand::before {
+      content: '';
+      position: absolute;
+      top: -100px; right: -100px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(200,169,110,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .auth-brand::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -80px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(74,222,128,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-logo-mark {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 8px 24px rgba(200,169,110,0.3);
+    }
+    .brand-logo-text {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .brand-logo-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .brand-headline {
+      position: relative;
+      z-index: 1;
+    }
+    .brand-headline h2 {
+      font-family: var(--font-display);
+      font-size: 2.6rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+    .brand-headline h2 span { color: var(--gold); }
+    .brand-headline p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      max-width: 380px;
+    }
+
+    .brand-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .brand-stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .brand-stat-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+
+    /* ── Right panel — form ── */
+    .auth-form-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      background: var(--bg-base);
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 4px;
+      margin-bottom: 32px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: center;
+      transition: all var(--fast);
+    }
+    .auth-tab.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; animation: fadeIn 0.3s var(--ease); }
+
+    .auth-title {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .auth-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: var(--border);
+    }
+    .divider span {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      letter-spacing: 0.1em;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 0.925rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      background: var(--gold);
+      color: var(--text-inverse);
+      border: none;
+      cursor: pointer;
+      transition: all var(--fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .submit-btn:hover {
+      background: #D4B87A;
+      box-shadow: 0 6px 20px rgba(200,169,110,0.35);
+      transform: translateY(-1px);
+    }
+    .submit-btn:active { transform: none; }
+    .submit-btn:disabled { opacity: 0.5; pointer-events: none; }
+
+    .default-creds {
+      margin-top: 20px;
+      padding: 14px;
+      background: var(--gold-glow);
+      border: 1px solid var(--border-active);
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      line-height: 1.8;
+    }
+    .default-creds strong { color: var(--gold); }
+
+    /* Decorative line ornament */
+    .ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .ornament::before, .ornament::after {
+      content: '';
+      width: 40px; height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold-dim));
+    }
+    .ornament::after { background: linear-gradient(to left, transparent, var(--gold-dim)); }
+    .ornament span {
+      color: var(--gold-dim);
+      font-size: 0.6rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+      body { overflow: auto; }
+      .auth-page { grid-template-columns: 1fr; }
+      .auth-brand { display: none; }
+      .auth-form-panel { padding: 24px; min-height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+
+    <!-- ── Left: Brand Panel ── -->
+    <div class="auth-brand">
+      <div class="brand-logo">
+        <div class="brand-logo-mark">₹</div>
+        <div>
+          <div class="brand-logo-text">Ledger</div>
+          <div class="brand-logo-sub">Finance Dashboard</div>
+        </div>
+      </div>
+
+      <div class="brand-headline">
+        <h2>Your finances,<br><span>clearly visible.</span></h2>
+        <p>Track income, monitor expenses, and gain insights through a unified dashboard built for modern financial management.</p>
+      </div>
+
+      <div class="brand-stats">
+        <div class="brand-stat">
+          <div class="brand-stat-value text-income">↑ Inc</div>
+          <div class="brand-stat-label">Income tracking</div>
+        </div>
+        <div class="brand-stat">
+          <div class="brand-stat-value text-expense">↓ Exp</div>
+          <div class="brand-stat-label">Expense control</div>
+        </div>
+        <div class="brand-stat">
+          <div class="brand-stat-value text-gold">∑ Net</div>
+          <div class="brand-stat-label">Net balance</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Right: Form Panel ── -->
+    <div class="auth-form-panel">
+      <div class="auth-box animate-in">
+
+        <div class="auth-tabs">
+          <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</div>
+          <div class="auth-tab" id="tabRegister" onclick="switchTab('register')">Register</div>
+        </div>
+
+        <!-- Login Panel -->
+        <div class="auth-panel active" id="panelLogin">
+          <div class="ornament"><span>sign in</span></div>
+          <h1 class="auth-title">Welcome back</h1>
+          <p class="auth-subtitle">Enter your credentials to access the dashboard.</p>
+
+          <form id="loginForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="loginEmail">Email Address</label>
+              <input class="form-control" type="email" id="loginEmail" name="email"
+                     placeholder="admin@finance.com" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="loginPassword">Password</label>
+              <input class="form-control" type="password" id="loginPassword" name="password"
+                     placeholder="••••••••" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="submit-btn" id="loginBtn">
+              <span>Sign In</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </form>
+
+          <div class="default-creds">
+            <strong>Default admin account</strong><br>
+            Email: <strong>admin@finance.com</strong><br>
+            Password: <strong>Admin@123</strong>
+          </div>
+        </div>
+
+        <!-- Register Panel -->
+        <div class="auth-panel" id="panelRegister">
+          <div class="ornament"><span>register</span></div>
+          <h1 class="auth-title">Create account</h1>
+          <p class="auth-subtitle">Set up your access to the finance system.</p>
+
+          <form id="registerForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="regName">Full Name</label>
+              <input class="form-control" type="text" id="regName" name="name"
+                     placeholder="John Smith" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regEmail">Email Address</label>
+              <input class="form-control" type="email" id="regEmail" name="email"
+                     placeholder="john@example.com" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="regPassword">Password</label>
+                <input class="form-control" type="password" id="regPassword" name="password"
+                       placeholder="min. 6 characters" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="regRole">Role</label>
+                <select class="form-control" id="regRole" name="role">
+                  <option value="viewer">Viewer</option>
+                  <option value="analyst">Analyst</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="submit-btn" id="registerBtn">
+              <span>Create Account</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container (injected by ui.js) -->
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    // Redirect if already logged in
+    redirectIfAuthed();
+
+    // ── Tab switching ─────────────────────────────────────────
+    function switchTab(tab) {
+      document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+      document.getElementById('panelLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('panelRegister').classList.toggle('active', tab === 'register');
+    }
+
+    // ── Login form ────────────────────────────────────────────
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Signing in…</span>';
+
+      const email    = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        const res = await api.post('/auth/login', { email, password });
+        Auth.setToken(res.data.token);
+        Auth.setUser(res.data.user);
+        Toast.success('Welcome back, ' + res.data.user.name + '!');
+        setTimeout(() => window.location.href = '/dashboard.html', 500);
+      } catch (err) {
+        Toast.error(err.message || 'Login failed');
+        btn.disabled = false;
+        btn.innerHTML = '<span>Sign In</span>';
+      }
+    });
+
+    // ── Register form ─────────────────────────────────────────
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('registerBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Creating account…</span>';
+
+      const name     = document.getElementById('regName').value.trim();
+      const email    = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const role     = document.getElementById('regRole').value;
+
+      try {
+        const res = await api.post('/auth/register', { name, email, password, role });
+        Auth.setToken(res.data.token);
+        Auth.setUser(res.data.user);
+        Toast.success('Account created! Redirecting…');
+        setTimeout(() => window.location.href = '/dashboard.html', 600);
+      } catch (err) {
+        if (err.errors?.length) showFormErrors(err.errors);
+        else Toast.error(err.message || 'Registration failed');
+        btn.disabled = false;
+        btn.innerHTML = '<span>Create Account</span>';
+      }
+    });
+  </script>
+</body>
+</html>
